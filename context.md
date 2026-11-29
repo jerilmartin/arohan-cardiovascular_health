@@ -1,6 +1,7 @@
 # Arohan – Cardiovascular Health Intelligence Platform
 
 > **Status:** Project Skeleton Initialized (Planned Specification Below)  
+> **Jira:** HMS-11 (Project Requirements, Functional Specifications & Clinical Prediction Parameters)  
 > **Note:** This document describes the full intended system specification and architecture. Sections marked as planned are not yet implemented.
 
 ---
