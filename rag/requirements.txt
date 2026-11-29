@@ -1,0 +1,2 @@
+# RAG dependencies will be finalized in Week 8 (embeddings, vector store, LLM client)
+pydantic>=2.10.0
