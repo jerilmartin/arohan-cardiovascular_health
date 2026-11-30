@@ -1,47 +1,62 @@
-# Arohan – Cardiovascular Health Intelligence Platform
+# Arohan — Cardiovascular Health Intelligence Platform
 
-**Arohan** is an AI-powered cardiovascular health assessment, simulation, and risk intelligence platform built by a 3-person team over 10 weeks.
+Arohan is an academic cardiovascular data and document-processing prototype.
+The current UI is a **Sprint 1 walkthrough**: it shows a clearly labeled,
+synthetic preprocessing example and a working scanned-document text extraction
+flow. It does not train or run a cardiovascular risk model, and it does not
+provide diagnosis or treatment advice.
 
-> **Current Stage:** Initial Project Skeleton. Core modules, entry points, routes, and placeholders are established; business logic is pending implementation.
+## Sprint 1 walkthrough
 
-## Core Modules
+- `frontend/` — Next.js workspace shell, overview, synthetic HMS-15 preprocessing
+  preview, and document upload/review screen.
+- `backend/` — FastAPI API, including PDF/image text extraction at
+  `POST /api/documents/upload`.
+- `ml/preprocessing/` — reusable cleaning, imputation, encoding, and scaling
+  pipeline for CSV training data.
+- `rag/`, `simulation/` — project modules outside this Sprint 1 walkthrough.
 
-- `frontend/` — Next.js (App Router), React, TypeScript, Tailwind CSS
-- `backend/` — FastAPI, Pydantic, Uvicorn REST API
-- `ml/` — Data preprocessing, model training, inference, and risk scoring engine
-- `rag/` — Clinical guideline ingestion, chunking, embeddings, retrieval, and grounded explanation generation
-- `simulation/` — Cardiovascular disease scenarios and progression engine
-- `docs/` — Architecture documentation
-- `tests/` — Test suites for backend, ML, and RAG
+The dashboard's four-row SBP example is synthetic and illustrative. Uploaded
+documents are processed in memory by the upload endpoint; extracted OCR text
+can contain recognition errors and must be checked by a person.
 
-## Documentation
+## Run locally (macOS)
 
-- [context.md](context.md) — Full project specification, parameters, scenarios, and architecture
-- [goals.md](goals.md) — 10-week development roadmap and milestones
-- [docs/architecture.md](docs/architecture.md) — System architecture overview
-
-## Quick Start (Skeleton)
-
-### 1. Backend (FastAPI)
+Install Python 3.12, Node.js/npm, and the Tesseract OCR executable. On macOS
+with Homebrew, install Node.js and Tesseract using:
 
 ```bash
-cd backend
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+brew install node tesseract
 ```
 
-API health check: `http://localhost:8000/health`  
-API docs (Swagger): `http://localhost:8000/docs`
+In Terminal 1, from the repository root:
 
-### 2. Frontend (Next.js)
+```bash
+python3.12 -m venv backend/.venv
+source backend/.venv/bin/activate
+python -m pip install -r backend/requirements.txt
+uvicorn app.main:app --reload --app-dir backend --port 8000
+```
+
+In Terminal 2:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Frontend app: `http://localhost:3000`
+Open `http://localhost:3000`. The dashboard shows the Sprint 1 walkthrough; use
+**Patients & documents** to upload a sample PDF or image and view extracted
+text. Backend health is available at `http://localhost:8000/health` and API
+documentation at `http://localhost:8000/docs`.
+
+If you only need the preprocessing package, install `ml/requirements.txt` in a
+Python 3.12 environment and run the documented CSV workflow in
+[`ml/data/README.md`](ml/data/README.md).
+
+## Project references
+
+- [context.md](context.md) — Project requirements and intended system scope
+- [goals.md](goals.md) — Project roadmap
+- [docs/architecture.md](docs/architecture.md) — System architecture
