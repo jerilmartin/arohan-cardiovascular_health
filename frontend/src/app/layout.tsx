@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
-  title: "Arohan – Cardiovascular Health Intelligence Platform",
-  description: "AI-powered cardiovascular health assessment and risk intelligence platform",
+  title: "Arohan | Cardiovascular Health Workspace",
+  description: "Sprint 1 cardiovascular data and document processing prototype",
 };
 
 export default function RootLayout({
@@ -13,10 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        {/* TODO: Add shared Navbar / Sidebar layout shell */}
-        {children}
-      </body>
+      <body><AppShell>{children}</AppShell></body>
     </html>
   );
 }
