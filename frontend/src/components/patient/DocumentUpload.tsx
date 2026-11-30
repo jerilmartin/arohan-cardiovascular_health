@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type DragEvent } from "react";
 
 type Extraction = { filename: string; status: string; extracted_text: string };
 
@@ -21,17 +21,19 @@ export function DocumentUpload() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Extraction | null>(null);
 
   function selectFile(nextFile?: File) {
     setError("");
     setResult(null);
+    setDragging(false);
     if (!nextFile) return;
     const extension = `.${nextFile.name.split(".").pop()?.toLowerCase() ?? ""}`;
     if (!ACCEPTED_EXTENSIONS.includes(extension)) {
       setFile(null);
-      setError("Choose a PDF or image file (PNG, JPG, TIFF, or BMP).");
+      setError("Choose a PDF, PNG, JPG, TIFF, or BMP image.");
       return;
     }
     if (nextFile.size > MAX_FILE_SIZE) {
@@ -40,6 +42,11 @@ export function DocumentUpload() {
       return;
     }
     setFile(nextFile);
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    selectFile(event.dataTransfer.files?.[0]);
   }
 
   async function uploadDocument() {
@@ -62,30 +69,37 @@ export function DocumentUpload() {
 
   return (
     <section className="upload-card" aria-labelledby="upload-title">
-      <div className="section-heading upload-heading">
-        <div><span className="eyebrow">DOCUMENT INGESTION · HMS-22</span><h2 id="upload-title">Extract text from a report</h2><p>Upload a scanned PDF or image and review the OCR output.</p></div>
-        <span className="status-pill status-demo"><span />Local OCR</span>
+      <div className="upload-heading">
+        <div><span className="section-kicker"><i/> DOCUMENT INGESTION</span><h2 id="upload-title">Extract report text</h2><p>Digital PDF text is read directly; image scans are processed with OCR.</p></div>
+        <span className="local-status"><i/> LOCAL PROCESSING</span>
       </div>
 
-      <label className={`dropzone${file ? " has-file" : ""}`} htmlFor="clinical-document">
+      <label
+        className={`dropzone${file ? " has-file" : ""}${dragging ? " dragging" : ""}`}
+        htmlFor="clinical-document"
+        onDragEnter={(event) => { event.preventDefault(); setDragging(true); }}
+        onDragOver={(event) => event.preventDefault()}
+        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+        onDrop={handleDrop}
+      >
         <input
           ref={inputRef}
           id="clinical-document"
           type="file"
           accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,application/pdf,image/png,image/jpeg,image/tiff,image/bmp"
-          onChange={(event) => selectFile(event.target.files?.[0])}
+          onChange={(event) => { selectFile(event.target.files?.[0]); event.currentTarget.value = ""; }}
           disabled={busy}
         />
         <span className="upload-icon" aria-hidden="true">↑</span>
-        <span className="dropzone-title">{file ? file.name : "Choose a document to process"}</span>
+        <span className="dropzone-title">{file ? file.name : "Drop a report here, or browse files"}</span>
         <span className="dropzone-hint">PDF or image · up to 25 MB</span>
         <span className="browse-button">Browse files</span>
       </label>
 
       <div className="upload-actions">
-        <p>Text is extracted for review. Clinical values are not interpreted here.</p>
+        <p>Files are processed for text review and are not saved as patient records.</p>
         <button className="button-primary" type="button" onClick={uploadDocument} disabled={!file || busy}>
-          {busy ? <><span className="spinner" />Processing…</> : "Extract text"}
+          {busy ? <><span className="button-spinner"/> Processing…</> : <>Extract text <span>→</span></>}
         </button>
       </div>
 
@@ -94,7 +108,7 @@ export function DocumentUpload() {
         <div className="ocr-result" aria-live="polite">
           <div className="result-heading"><div><span className="result-check">✓</span><strong>Text extraction complete</strong></div><span>{result.filename}</span></div>
           <pre>{result.extracted_text || "No readable text was detected in this document."}</pre>
-          <p className="result-note">Review extracted text for accuracy before using it. OCR can misread characters and values.</p>
+          <p className="result-note">Review extracted text for accuracy. OCR can misread characters and values.</p>
         </div>
       )}
     </section>

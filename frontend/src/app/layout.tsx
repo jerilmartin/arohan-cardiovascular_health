@@ -4,7 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
   title: "Arohan | Cardiovascular Health Workspace",
-  description: "Sprint 1 cardiovascular data and document processing prototype",
+  description: "Cardiovascular data preparation and document review workspace",
 };
 
 export default function RootLayout({

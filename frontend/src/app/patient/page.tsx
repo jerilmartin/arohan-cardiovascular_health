@@ -4,20 +4,20 @@ export default function PatientPage() {
   return (
     <div className="page-stack">
       <div className="page-intro">
-        <div><span className="eyebrow">SPRINT 1 · DOCUMENT WORKFLOW</span><h1>Patients &amp; documents</h1><p>Start with a report, extract its text, and review the result before any downstream processing.</p></div>
-        <span className="sprint-tag">Prototype workspace</span>
+        <div><span className="section-kicker"><i/> DOCUMENT WORKSPACE</span><h1>Bring a report<br/>into focus.</h1><p>Extract text from a PDF or image, then review what was recognized. Uploaded files are not saved as patient records.</p></div>
+        <div className="page-ornament" aria-hidden="true"><span>⌁</span></div>
       </div>
       <div className="patient-workspace-grid">
         <DocumentUpload />
         <aside className="info-card">
-          <div className="info-icon">i</div>
-          <h2>What this prototype does</h2>
+          <span className="section-kicker"><i/> HOW IT WORKS</span>
+          <h2>From document to readable text.</h2>
           <ul>
-            <li><span>01</span><div><strong>Accepts scanned files</strong><p>PDFs and common image formats up to 25 MB.</p></div></li>
-            <li><span>02</span><div><strong>Extracts visible text</strong><p>OCR output is returned for human review.</p></div></li>
-            <li><span>03</span><div><strong>Keeps interpretation separate</strong><p>No clinical values or diagnoses are inferred from the text.</p></div></li>
+            <li><span>01</span><div><strong>Add a report</strong><p>Select a scanned PDF or common image format, up to 25 MB.</p></div></li>
+            <li><span>02</span><div><strong>Extract the text</strong><p>Digital PDF text is read directly; scans are processed with OCR.</p></div></li>
+            <li><span>03</span><div><strong>Review the result</strong><p>Check the extracted text for accuracy before using it.</p></div></li>
           </ul>
-          <div className="info-callout"><strong>Demo data only</strong><p>Use synthetic or de-identified documents. Uploaded files are processed in memory and are not saved by this prototype.</p></div>
+          <div className="info-callout"><strong>Designed for careful review</strong><p>OCR can confuse letters and numbers. This prototype does not interpret values or provide diagnosis or treatment advice.</p></div>
         </aside>
       </div>
     </div>

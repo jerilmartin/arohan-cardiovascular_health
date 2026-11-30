@@ -1,32 +1,32 @@
 # Arohan — Cardiovascular Health Intelligence Platform
 
 Arohan is an academic cardiovascular data and document-processing prototype.
-The current UI is a **Sprint 1 walkthrough**: it shows a clearly labeled,
-synthetic preprocessing example and a working scanned-document text extraction
-flow. It does not train or run a cardiovascular risk model, and it does not
-provide diagnosis or treatment advice.
+It brings a small data-preparation walkthrough, document text extraction, and
+conceptual cardiovascular scenarios into one workspace.
 
-## Sprint 1 walkthrough
+## Workspace
 
-- `frontend/` — Next.js workspace shell, overview, synthetic HMS-15 preprocessing
-  preview, and document upload/review screen.
-- `backend/` — FastAPI API, including PDF/image text extraction at
-  `POST /api/documents/upload`.
-- `ml/preprocessing/` — reusable cleaning, imputation, encoding, and scaling
-  pipeline for CSV training data.
-- `rag/`, `simulation/` — project modules outside this Sprint 1 walkthrough.
+- `frontend/` — Next.js workspace with an interactive preprocessing preview,
+  document upload and OCR, a printable review-note composer, and conceptual
+  scenario views.
+- `backend/` — FastAPI service, including `POST /api/documents/upload` for
+  reading digital PDF text and extracting text from scanned PDFs and images.
+- `ml/preprocessing/` — reusable cleaning, imputation, categorical encoding,
+  scaling, and saved inference artifacts.
+- `rag/`, `simulation/` — modular foundations for future grounded guidance and
+  cardiovascular scenario work.
 
-The dashboard's four-row SBP example is synthetic and illustrative. Uploaded
-documents are processed in memory by the upload endpoint; extracted OCR text
-can contain recognition errors and must be checked by a person.
+The dashboard uses a clearly labeled synthetic example. It is not patient data,
+a risk score, or medical advice. OCR output can contain recognition errors and
+should be reviewed by a person. Uploaded documents are not saved as patient
+records by this prototype.
 
 ## Run locally (macOS)
 
-Install Python 3.12, Node.js/npm, and the Tesseract OCR executable. On macOS
-with Homebrew, install Node.js and Tesseract using:
+Install Python 3.12, Node.js/npm, and Tesseract OCR. With Homebrew:
 
 ```bash
-brew install node tesseract
+brew install python@3.12 node tesseract
 ```
 
 In Terminal 1, from the repository root:
@@ -46,17 +46,18 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The dashboard shows the Sprint 1 walkthrough; use
-**Patients & documents** to upload a sample PDF or image and view extracted
-text. Backend health is available at `http://localhost:8000/health` and API
-documentation at `http://localhost:8000/docs`.
+Open `http://localhost:3000`. The dashboard includes a synthetic preprocessing
+walkthrough. Use **Documents** to upload a PDF or image and review extracted
+text. The report workspace can print an editable review note to PDF, and the
+scenario explorer switches between conceptual views. Backend health is at
+`http://localhost:8000/health`; API docs are at `http://localhost:8000/docs`.
 
-If you only need the preprocessing package, install `ml/requirements.txt` in a
-Python 3.12 environment and run the documented CSV workflow in
+To use the ML preprocessing pipeline, install `ml/requirements.txt` in a
+Python 3.12 environment and follow the CSV workflow in
 [`ml/data/README.md`](ml/data/README.md).
 
 ## Project references
 
-- [context.md](context.md) — Project requirements and intended system scope
+- [context.md](context.md) — System requirements and intended scope
 - [goals.md](goals.md) — Project roadmap
 - [docs/architecture.md](docs/architecture.md) — System architecture
