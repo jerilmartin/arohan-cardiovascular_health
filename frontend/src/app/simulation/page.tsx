@@ -1,10 +1,13 @@
+import Link from "next/link";
+
 export default function SimulationPage() {
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">Interactive Cardiovascular Simulation</h1>
-      <p className="mt-2 text-slate-600">
-        TODO: Implement split-screen cardiovascular dashboard (left) and animated heart/coronary artery simulation (right).
-      </p>
-    </main>
+    <div className="planned-page">
+      <span className="eyebrow">FUTURE MODULE</span>
+      <span className="planned-icon">♡</span>
+      <h1>Cardiovascular simulation</h1>
+      <p>Scenario-based progression is outside the Sprint 1 work items shown on the provided board. This prototype keeps simulated scenarios separate from patient measurements.</p>
+      <Link href="/dashboard" className="planned-link">Return to Sprint 1 overview <span>→</span></Link>
+    </div>
   );
 }
