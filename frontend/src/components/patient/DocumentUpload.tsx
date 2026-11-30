@@ -1,4 +1,102 @@
-// TODO: Implement multi-document upload and extracted parameter review UI
+"use client";
+
+import { useRef, useState } from "react";
+
+type Extraction = { filename: string; status: string; extracted_text: string };
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api";
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const ACCEPTED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"];
+
+async function explainResponseError(response: Response) {
+  try {
+    const body = await response.json();
+    return typeof body.detail === "string" ? body.detail : `Upload failed (${response.status}).`;
+  } catch {
+    return `Upload failed (${response.status}).`;
+  }
+}
+
 export function DocumentUpload() {
-  return <div>DocumentUpload placeholder</div>;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<Extraction | null>(null);
+
+  function selectFile(nextFile?: File) {
+    setError("");
+    setResult(null);
+    if (!nextFile) return;
+    const extension = `.${nextFile.name.split(".").pop()?.toLowerCase() ?? ""}`;
+    if (!ACCEPTED_EXTENSIONS.includes(extension)) {
+      setFile(null);
+      setError("Choose a PDF or image file (PNG, JPG, TIFF, or BMP).");
+      return;
+    }
+    if (nextFile.size > MAX_FILE_SIZE) {
+      setFile(null);
+      setError("This file is larger than 25 MB. Choose a smaller file.");
+      return;
+    }
+    setFile(nextFile);
+  }
+
+  async function uploadDocument() {
+    if (!file || busy) return;
+    setBusy(true);
+    setError("");
+    setResult(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch(`${API_BASE_URL}/documents/upload`, { method: "POST", body: form });
+      if (!response.ok) throw new Error(await explainResponseError(response));
+      setResult(await response.json() as Extraction);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not process this document.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="upload-card" aria-labelledby="upload-title">
+      <div className="section-heading upload-heading">
+        <div><span className="eyebrow">DOCUMENT INGESTION · HMS-22</span><h2 id="upload-title">Extract text from a report</h2><p>Upload a scanned PDF or image and review the OCR output.</p></div>
+        <span className="status-pill status-demo"><span />Local OCR</span>
+      </div>
+
+      <label className={`dropzone${file ? " has-file" : ""}`} htmlFor="clinical-document">
+        <input
+          ref={inputRef}
+          id="clinical-document"
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,application/pdf,image/png,image/jpeg,image/tiff,image/bmp"
+          onChange={(event) => selectFile(event.target.files?.[0])}
+          disabled={busy}
+        />
+        <span className="upload-icon" aria-hidden="true">↑</span>
+        <span className="dropzone-title">{file ? file.name : "Choose a document to process"}</span>
+        <span className="dropzone-hint">PDF or image · up to 25 MB</span>
+        <span className="browse-button">Browse files</span>
+      </label>
+
+      <div className="upload-actions">
+        <p>Text is extracted for review. Clinical values are not interpreted here.</p>
+        <button className="button-primary" type="button" onClick={uploadDocument} disabled={!file || busy}>
+          {busy ? <><span className="spinner" />Processing…</> : "Extract text"}
+        </button>
+      </div>
+
+      {error && <div className="alert-error" role="alert"><strong>Couldn’t process the file.</strong><span>{error}</span></div>}
+      {result && (
+        <div className="ocr-result" aria-live="polite">
+          <div className="result-heading"><div><span className="result-check">✓</span><strong>Text extraction complete</strong></div><span>{result.filename}</span></div>
+          <pre>{result.extracted_text || "No readable text was detected in this document."}</pre>
+          <p className="result-note">Review extracted text for accuracy before using it. OCR can misread characters and values.</p>
+        </div>
+      )}
+    </section>
+  );
 }
