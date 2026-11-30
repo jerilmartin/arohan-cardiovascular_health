@@ -2,68 +2,71 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 const navigation = [
-  { href: "/dashboard", label: "Overview", icon: "◫" },
-  { href: "/patient", label: "Patients & documents", icon: "♧" },
-  { href: "/reports", label: "Reports", icon: "▤" },
-  { href: "/simulation", label: "Simulation", icon: "♡" },
+  { href: "/dashboard", label: "Overview" },
+  { href: "/patient", label: "Documents" },
+  { href: "/reports", label: "Reports" },
+  { href: "/simulation", label: "Scenarios" },
 ];
 
 const pageTitles: Record<string, string> = {
-  "/": "Workspace",
-  "/dashboard": "Clinical overview",
-  "/patient": "Patients & documents",
+  "/": "Overview",
+  "/dashboard": "Overview",
+  "/patient": "Documents",
   "/reports": "Reports",
-  "/simulation": "Simulation",
+  "/simulation": "Scenarios",
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const title = pageTitles[pathname] ?? "Workspace";
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const title = pageTitles[pathname] ?? "Overview";
+  const searchResults = useMemo(
+    () => navigation.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase())),
+    [query],
+  );
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <Link className="brand" href="/dashboard" aria-label="Arohan overview">
-          <span className="brand-mark">A</span>
-          <span className="brand-name">arohan<span>.</span></span>
+      <header className="site-header">
+        <Link className="brand" href="/dashboard" aria-label="Arohan home">
+          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+          <span className="brand-name">AROHAN<span>.</span></span>
         </Link>
 
-        <div className="workspace-switcher">
-          <span className="workspace-avatar">CV</span>
-          <span className="workspace-copy"><strong>Cardio workspace</strong><small>Sprint 1 prototype</small></span>
-          <span className="workspace-chevron">⌄</span>
-        </div>
+        <button className="mobile-menu-button" type="button" aria-label="Toggle navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen((open) => !open)}>
+          <span /><span />
+        </button>
 
-        <p className="nav-caption">WORKSPACE</p>
-        <nav className="primary-nav" aria-label="Main navigation">
+        <nav className={`primary-nav${mobileOpen ? " mobile-open" : ""}`} aria-label="Main navigation">
           {navigation.map((item) => {
             const active = pathname === item.href || (item.href === "/dashboard" && pathname === "/");
-            return (
-              <Link className={`nav-link${active ? " active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined}>
-                <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-                <span>{item.label}</span>
-              </Link>
-            );
+            return <Link className={`nav-link${active ? " active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)}>{item.label}</Link>;
           })}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="privacy-note"><span className="privacy-dot" />Prototype mode<br /><small>Use synthetic data for demos</small></div>
-          <div className="user-profile"><span className="user-avatar">M</span><span><strong>Project member</strong><small>Development workspace</small></span><span className="more-icon">···</span></div>
+        <div className="header-actions">
+          <div className={`search-wrap${searchOpen ? " search-open" : ""}`}>
+            {searchOpen && <div className="search-popover">
+              <label htmlFor="workspace-search">Find a workspace</label>
+              <input id="workspace-search" autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pages…" />
+              <div className="search-results">{searchResults.length ? searchResults.map((item) => <Link key={item.href} href={item.href} onClick={() => { setSearchOpen(false); setQuery(""); }}>{item.label}<span>↗</span></Link>) : <p>No matching pages</p>}</div>
+            </div>}
+            <button className="search-button" type="button" aria-label={searchOpen ? "Close search" : "Search pages"} aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setQuery(""); }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 4.2 4.2"/></svg>
+            </button>
+          </div>
+          <Link href="/patient" className="header-cta">Upload a report <span>↗</span></Link>
         </div>
-      </aside>
+      </header>
 
-      <div className="main-column">
-        <header className="topbar">
-          <div className="breadcrumb"><span>AROHAN</span><i>/</i><strong>{title}</strong></div>
-          <div className="topbar-actions"><span className="environment-badge"><span />Local demo</span><button className="help-button" type="button" aria-label="Help">?</button></div>
-        </header>
-        <main className="page-content">{children}</main>
-        <footer className="app-footer"><span>Arohan · Sprint 1 prototype</span><span>Decision support demo · Not for diagnosis or treatment</span></footer>
-      </div>
+      <div className="mobile-page-label">{title}<span>Workspace</span></div>
+      <main className="page-content" key={pathname}>{children}</main>
+      <footer className="app-footer"><span>AROHAN<span className="footer-period">.</span> <i>Cardiovascular intelligence</i></span><span>For educational use · Not a diagnosis or treatment recommendation</span></footer>
     </div>
   );
 }
